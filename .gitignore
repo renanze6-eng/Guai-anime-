@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guia de Animes Interativo</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #121212;
+    color: #fff;
+  }
+  header {
+    background-color: #1f1f1f;
+    padding: 1rem;
+    text-align: center;
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+    font-weight: bold;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin: 1rem;
+  }
+  .controls input, .controls select {
+    padding: 0.5rem;
+    border-radius: 6px;
+    border: none;
+    outline: none;
+    font-size: 1rem;
+  }
+  .anime-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1rem;
+  }
+  .anime-card {
+    background-color: #1e1e1e;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    transition: transform 0.2s;
+  }
+  .anime-card:hover {
+    transform: scale(1.03);
+  }
+  .anime-card img {
+    width: 100%;
+    display: block;
+    height: 150px;
+    object-fit: cover;
+  }
+  .anime-content {
+    padding: 1rem;
+  }
+  .anime-content h2 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.2rem;
+  }
+  .anime-content p {
+    font-size: 0.9rem;
+    margin: 0.5rem 0;
+  }
+  .episodes {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+  }
+  .episodes li {
+    margin: 0.3rem 0;
+  }
+  .episodes li.filler {
+    color: #888;
+  }
+  .toggle-btn {
+    background-color: #ff6b6b;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    padding: 0.5rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+  }
+</style>
+</head>
+<body>
+
+<header>Guia de Animes Interativo</header>
+
+<div class="controls">
+  <input type="text" id="search" placeholder="Buscar anime...">
+  <select id="filter">
+    <option value="all">Todos os episódios</option>
+    <option value="main">Somente história principal</option>
+    <option value="filler">Somente fillers</option>
+  </select>
+</div>
+
+<div class="anime-grid" id="animeGrid"></div>
+
+<script>
+const animes = [
+  {
+    name: "Naruto",
+    story: "Naruto Uzumaki busca se tornar Hokage e proteger a vila, enquanto enfrenta inimigos e descobre os segredos de seu passado.",
+    img: "https://upload.wikimedia.org/wikipedia/en/9/94/NarutoCoverTankobon1.jpg",
+    episodes: [
+      { title: "Episódio 1 - A história começa", type: "main" },
+      { title: "Episódio 2 - Treinamento ninja", type: "main" },
+      { title: "Episódio 26 - A festa da vila", type: "filler" },
+      { title: "Episódio 50 - Missão importante", type: "main" }
+    ]
+  },
+  {
+    name: "Bleach",
+    story: "Ichigo Kurosaki se torna um Shinigami substituto para proteger os vivos e derrotar espíritos malignos chamados Hollows.",
+    img: "https://upload.wikimedia.org/wikipedia/en/5/53/Bleach_cover_volume_1.png",
+    episodes: [
+      { title: "Episódio 1 - Ichigo encontra Rukia", type: "main" },
+      { title: "Episódio 5 - Aprendendo a lutar", type: "main" },
+      { title: "Episódio 33 - Festa na academia", type: "filler" },
+      { title: "Episódio 50 - Batalha contra o Hollow", type: "main" }
+    ]
+  },
+  {
+    name: "One Piece",
+    story: "Monkey D. Luffy viaja pelo mundo em busca do One Piece e sonha se tornar o Rei dos Piratas.",
+    img: "https://upload.wikimedia.org/wikipedia/en/6/6f/One_Piece_Logo.png",
+    episodes: [
+      { title: "Episódio 1 - Luffy parte em aventura", type: "main" },
+      { title: "Episódio 3 - Encontra Zoro", type: "main" },
+      { title: "Episódio 20 - Festa na vila", type: "filler" },
+      { title: "Episódio 25 - Conquista uma ilha", type: "main" }
+    ]
+  }
+];
+
+const animeGrid = document.getElementById("animeGrid");
+const searchInput = document.getElementById("search");
+const filterSelect = document.getElementById("filter");
+
+function renderAnimes() {
+  const searchTerm = searchInput.value.toLowerCase();
+  const filter = filterSelect.value;
+
+  animeGrid.innerHTML = "";
+
+  animes.forEach(anime => {
+    if (!anime.name.toLowerCase().includes(searchTerm)) return;
+
+    const card = document.createElement("div");
+    card.className = "anime-card";
+
+    card.innerHTML = `
+      <img src="${anime.img}" alt="${anime.name}">
+      <div class="anime-content">
+        <h2>${anime.name}</h2>
+        <p><strong>História:</strong> ${anime.story}</p>
+        <button class="toggle-btn">Mostrar Episódios</button>
+        <ul class="episodes"></ul>
+      </div>
+    `;
+
+    const episodesList = card.querySelector(".episodes");
+    anime.episodes.forEach(ep => {
+      if (filter === "main" && ep.type === "filler") return;
+      if (filter === "filler" && ep.type === "main") return;
+
+      const li = document.createElement("li");
+      li.textContent = ep.title;
+      if (ep.type === "filler") li.classList.add("filler");
+      episodesList.appendChild(li);
+    });
+
+    const toggleBtn = card.querySelector(".toggle-btn");
+    toggleBtn.addEventListener("click", () => {
+      if (episodesList.style.maxHeight) {
+        episodesList.style.maxHeight = null;
+        toggleBtn.textContent = "Mostrar Episódios";
+      } else {
+        episodesList.style.maxHeight = episodesList.scrollHeight + "px";
+        toggleBtn.textContent = "Ocultar Episódios";
+      }
+    });
+
+    animeGrid.appendChild(card);
+  });
+}
+
+// Eventos
+searchInput.addEventListener("input", renderAnimes);
+filterSelect.addEventListener("change", renderAnimes);
+
+// Render inicial
+renderAnimes();
+</script>
+
+</body>
+</html>
